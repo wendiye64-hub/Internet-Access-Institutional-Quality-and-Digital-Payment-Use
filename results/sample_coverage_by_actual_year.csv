@@ -1,0 +1,6 @@
+year,national_rows,outcome_available,complete,main_sample,missing_payment,missing_rule_law,missing_internet,missing_gdp,missing_urban
+2014,141,141,137,132,0,0,2,2,0
+2017,145,145,141,137,0,0,3,2,0
+2021,122,122,116,115,0,0,5,2,0
+2022,16,16,15,15,0,0,1,1,0
+2024,140,98,95,94,42,0,2,1,0

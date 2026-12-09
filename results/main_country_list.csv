@@ -1,0 +1,143 @@
+findex_country,iso3,income_group,waves,first_year,last_year
+Afghanistan,AFG,Low income,3,2014,2021
+Albania,ALB,Upper middle income,4,2014,2024
+United Arab Emirates,ARE,High income,3,2014,2021
+Argentina,ARG,Upper middle income,4,2014,2024
+Armenia,ARM,Upper middle income,4,2014,2024
+Australia,AUS,High income,3,2014,2021
+Austria,AUT,High income,3,2014,2021
+Azerbaijan,AZE,Upper middle income,4,2014,2024
+Belgium,BEL,High income,3,2014,2021
+Benin,BEN,Lower middle income,4,2014,2024
+Burkina Faso,BFA,Low income,4,2014,2024
+Bangladesh,BGD,Lower middle income,4,2014,2024
+Bulgaria,BGR,High income,4,2014,2024
+Bahrain,BHR,High income,2,2014,2017
+Bosnia and Herzegovina,BIH,Upper middle income,4,2014,2024
+Belarus,BLR,Upper middle income,2,2014,2017
+Belize,BLZ,Upper middle income,2,2014,2024
+Bolivia,BOL,Lower middle income,4,2014,2024
+Brazil,BRA,Upper middle income,4,2014,2024
+Botswana,BWA,Upper middle income,4,2014,2024
+Canada,CAN,High income,3,2014,2021
+Switzerland,CHE,High income,3,2014,2021
+Chile,CHL,High income,3,2014,2021
+China,CHN,Upper middle income,4,2014,2024
+Cote d'Ivoire,CIV,Lower middle income,4,2014,2024
+Cameroon,CMR,Lower middle income,4,2014,2024
+"Congo, Dem. Rep.",COD,Low income,3,2014,2024
+"Congo, Rep.",COG,Lower middle income,4,2014,2024
+Colombia,COL,Upper middle income,4,2014,2024
+Comoros,COM,Lower middle income,2,2022,2024
+Costa Rica,CRI,High income,4,2014,2024
+Cyprus,CYP,High income,3,2014,2021
+Czechia,CZE,High income,3,2014,2021
+Germany,DEU,High income,3,2014,2021
+Denmark,DNK,High income,3,2014,2021
+Dominican Republic,DOM,Upper middle income,4,2014,2024
+Algeria,DZA,Upper middle income,4,2014,2024
+Ecuador,ECU,Upper middle income,4,2014,2024
+"Egypt, Arab Rep.",EGY,Lower middle income,4,2014,2024
+Spain,ESP,High income,3,2014,2021
+Estonia,EST,High income,3,2014,2021
+Ethiopia,ETH,Low income,4,2014,2024
+Finland,FIN,High income,3,2014,2021
+France,FRA,High income,3,2014,2021
+Gabon,GAB,Upper middle income,4,2014,2024
+United Kingdom,GBR,High income,3,2014,2021
+Georgia,GEO,Upper middle income,4,2014,2024
+Ghana,GHA,Lower middle income,4,2014,2024
+Guinea,GIN,Lower middle income,4,2014,2024
+"Gambia, The",GMB,Low income,3,2017,2024
+Greece,GRC,High income,3,2014,2021
+Guatemala,GTM,Upper middle income,4,2014,2024
+"Hong Kong SAR, China",HKG,High income,3,2014,2021
+Honduras,HND,Lower middle income,4,2014,2024
+Croatia,HRV,High income,4,2014,2024
+Haiti,HTI,Lower middle income,2,2014,2017
+Hungary,HUN,High income,3,2014,2021
+Indonesia,IDN,Upper middle income,4,2014,2024
+India,IND,Lower middle income,4,2014,2024
+Ireland,IRL,High income,3,2014,2021
+"Iran, Islamic Rep.",IRN,Upper middle income,4,2014,2024
+Iraq,IRQ,Upper middle income,4,2014,2024
+Israel,ISR,High income,3,2014,2021
+Italy,ITA,High income,3,2014,2021
+Jamaica,JAM,Upper middle income,2,2014,2021
+Jordan,JOR,Upper middle income,4,2014,2024
+Japan,JPN,High income,3,2014,2021
+Kazakhstan,KAZ,Upper middle income,4,2014,2024
+Kenya,KEN,Lower middle income,4,2014,2024
+Kyrgyz Republic,KGZ,Lower middle income,4,2014,2024
+Cambodia,KHM,Lower middle income,4,2014,2024
+"Korea, Rep.",KOR,High income,3,2014,2021
+Kuwait,KWT,High income,2,2014,2017
+Lao PDR,LAO,Lower middle income,3,2017,2024
+Lebanon,LBN,Lower middle income,4,2014,2024
+Liberia,LBR,Low income,3,2017,2024
+Libya,LBY,Upper middle income,2,2017,2024
+Sri Lanka,LKA,Upper middle income,4,2014,2024
+Lesotho,LSO,Lower middle income,3,2017,2024
+Lithuania,LTU,High income,3,2014,2021
+Luxembourg,LUX,High income,2,2014,2017
+Latvia,LVA,High income,3,2014,2021
+Morocco,MAR,Lower middle income,3,2017,2024
+Moldova,MDA,Upper middle income,4,2014,2024
+Madagascar,MDG,Low income,4,2014,2024
+Mexico,MEX,Upper middle income,4,2014,2024
+North Macedonia,MKD,Upper middle income,4,2014,2024
+Mali,MLI,Low income,4,2014,2024
+Malta,MLT,High income,3,2014,2021
+Myanmar,MMR,Lower middle income,2,2014,2017
+Montenegro,MNE,Upper middle income,3,2014,2024
+Mongolia,MNG,Upper middle income,4,2014,2024
+Mozambique,MOZ,Low income,3,2017,2024
+Mauritania,MRT,Lower middle income,4,2014,2024
+Mauritius,MUS,Upper middle income,4,2014,2024
+Malawi,MWI,Low income,4,2014,2024
+Malaysia,MYS,Upper middle income,4,2014,2024
+Namibia,NAM,Lower middle income,4,2014,2024
+Niger,NER,Low income,4,2014,2024
+Nigeria,NGA,Lower middle income,4,2014,2024
+Nicaragua,NIC,Lower middle income,4,2014,2024
+Netherlands,NLD,High income,3,2014,2021
+Norway,NOR,High income,3,2014,2021
+Nepal,NPL,Lower middle income,4,2014,2024
+New Zealand,NZL,High income,3,2014,2021
+Pakistan,PAK,Lower middle income,3,2014,2024
+Panama,PAN,High income,4,2014,2024
+Peru,PER,Upper middle income,4,2014,2024
+Philippines,PHL,Upper middle income,4,2014,2024
+Poland,POL,High income,4,2014,2024
+Portugal,PRT,High income,3,2014,2021
+Paraguay,PRY,Upper middle income,3,2017,2024
+West Bank and Gaza,PSE,Lower middle income,2,2014,2017
+Romania,ROU,High income,4,2014,2024
+Russian Federation,RUS,High income,3,2014,2021
+Rwanda,RWA,Low income,2,2014,2017
+Saudi Arabia,SAU,High income,4,2014,2024
+Senegal,SEN,Lower middle income,4,2014,2024
+Singapore,SGP,High income,3,2014,2021
+Sierra Leone,SLE,Low income,4,2014,2024
+El Salvador,SLV,Upper middle income,4,2014,2024
+Serbia,SRB,Upper middle income,4,2014,2024
+Slovak Republic,SVK,High income,3,2014,2021
+Slovenia,SVN,High income,3,2014,2021
+Sweden,SWE,High income,3,2014,2021
+Eswatini,SWZ,Lower middle income,2,2022,2024
+Chad,TCD,Low income,4,2014,2024
+Togo,TGO,Lower middle income,4,2014,2024
+Thailand,THA,Upper middle income,4,2014,2024
+Tajikistan,TJK,Lower middle income,4,2014,2024
+Tunisia,TUN,Lower middle income,4,2014,2024
+Turkiye,TUR,Upper middle income,4,2014,2024
+Tanzania,TZA,Lower middle income,4,2014,2024
+Uganda,UGA,Low income,4,2014,2024
+Ukraine,UKR,Upper middle income,4,2014,2024
+Uruguay,URY,High income,3,2014,2021
+United States,USA,High income,3,2014,2021
+Uzbekistan,UZB,Lower middle income,4,2014,2024
+Viet Nam,VNM,Upper middle income,4,2014,2024
+South Africa,ZAF,Upper middle income,4,2014,2024
+Zambia,ZMB,Lower middle income,4,2014,2024
+Zimbabwe,ZWE,Lower middle income,4,2014,2024

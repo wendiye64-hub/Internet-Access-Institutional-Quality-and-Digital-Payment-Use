@@ -1,0 +1,1148 @@
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  main
+       log:  <REPO_ROOT>\results/multiwave_full.lo
+> g
+  log type:  text
+ opened on:   9 Dec 2026, 18:30:10
+
+. set scheme stcolor
+
+. graph set window fontface "Times New Roman"
+
+. 
+. capture program drop emit_regression_table
+
+. program define emit_regression_table
+  1.  args tabname modelnames
+  2.  local count: word count `modelnames'
+  3.  local cols=`count'+1
+  4.  putdocx table `tabname'=(21,`cols')
+  5.  putdocx table `tabname'(1,1)=("Dependent variable: digital payments (%)")
+  6.  local terms net_c law_c c.net_c#c.law_c c.net_c#c.net_c ln_ppp urban
+  7.  local labels `" "Internet (10 pp; centered)" "Rule of law (centered)" "Internet x rule of law" "Internet squared" "Log GDP per capita" "Urban population (
+> %)" "'
+  8.  forvalues k=1/`count' {
+  9.   local m: word `k' of `modelnames'
+ 10.   estimates restore `m'
+ 11.   local col=`k'+1
+ 12.   local heading "(`k') `m'"
+ 13.   if "`m'"=="pooled" local heading "(`k') Pooled OLS"
+ 14.   if "`m'"=="additive" local heading "(`k') FE additive"
+ 15.   if "`m'"=="interaction" local heading "(`k') FE interaction"
+ 16.   if "`m'"=="quadratic" local heading "(`k') FE + internet squared"
+ 17.   if "`m'"=="real_gdp" local heading "(`k') Real USD GDP"
+ 18.   if "`m'"=="balanced" local heading "(`k') Balanced 4 rounds"
+ 19.   if "`m'"=="pre2024" local heading "(`k') Exclude 2024"
+ 20.   if "`m'"=="wave_fe" local heading "(`k') Wave effects"
+ 21.   putdocx table `tabname'(1,`col')=("`heading'")
+ 22.   forvalues j=1/6 {
+ 23.    local v: word `j' of `terms'
+ 24.    local label: word `j' of `labels'
+ 25.    if `j'==5 & "`m'"=="real_gdp" local v ln_real
+ 26.    local row=2*`j'
+ 27.    putdocx table `tabname'(`row',1)=("`label'")
+ 28.    capture local bval=_b[`v']
+ 29.    if !_rc {
+ 30.     local seval=_se[`v']
+ 31.     local pval=2*ttail(e(df_r),abs(`bval'/`seval'))
+ 32.     local stars ""
+ 33.     if `pval'<.10 local stars "*"
+ 34.     if `pval'<.05 local stars "**"
+ 35.     if `pval'<.01 local stars "***"
+ 36.     local bstr=strtrim(string(`bval',"%9.3f"))+"`stars'"
+ 37.     local sestr="("+strtrim(string(`seval',"%9.3f"))+")"
+ 38.     putdocx table `tabname'(`row',`col')=("`bstr'")
+ 39.     local row=`row'+1
+ 40.     putdocx table `tabname'(`row',`col')=("`sestr'")
+ 41.    }
+ 42.   }
+ 43.   putdocx table `tabname'(14,1)=("Interaction p-value")
+ 44.   capture local pint=2*ttail(e(df_r),abs(_b[c.net_c#c.law_c]/_se[c.net_c#c.law_c]))
+ 45.   if !_rc putdocx table `tabname'(14,`col')=(`pint'), nformat(%9.4f)
+ 46.   putdocx table `tabname'(15,1)=("Observations")
+ 47.   putdocx table `tabname'(15,`col')=(e(N)), nformat(%9.0f)
+ 48.   local nc=e(N_g)
+ 49.   if "`m'"=="pooled" local nc=e(N_clust)
+ 50.   putdocx table `tabname'(16,1)=("Economies / clusters")
+ 51.   putdocx table `tabname'(16,`col')=(`nc'), nformat(%9.0f)
+ 52.   putdocx table `tabname'(17,1)=("Country fixed effects")
+ 53.   local fe "Yes"
+ 54.   if "`m'"=="pooled" local fe "No"
+ 55.   putdocx table `tabname'(17,`col')=("`fe'")
+ 56.   putdocx table `tabname'(18,1)=("Time effects")
+ 57.   local te "Actual year"
+ 58.   if "`m'"=="wave_fe" local te "Survey round"
+ 59.   putdocx table `tabname'(18,`col')=("`te'")
+ 60.   putdocx table `tabname'(19,1)=("GDP measure")
+ 61.   local gd "Constant PPP"
+ 62.   if "`m'"=="real_gdp" local gd "Constant USD"
+ 63.   putdocx table `tabname'(19,`col')=("`gd'")
+ 64.   putdocx table `tabname'(20,1)=("R-squared")
+ 65.   local rs=e(r2_w)
+ 66.   if "`m'"=="pooled" local rs=e(r2)
+ 67.   putdocx table `tabname'(20,`col')=(`rs'), nformat(%9.3f)
+ 68.   putdocx table `tabname'(21,1)=("R-squared definition")
+ 69.   local rt "Within"
+ 70.   if "`m'"=="pooled" local rt "Overall OLS"
+ 71.   putdocx table `tabname'(21,`col')=("`rt'")
+ 72.  }
+ 73. end
+
+. 
+. * 0. Keep this final WGI replication package separate from earlier WJP analyses.
+. tempfile flow mainresults
+
+. tempname flowpost resultpost
+
+. 
+. * 1. Convert official API CSV transport files to Stata merge files.
+. foreach v in rule_law internet urban gdp_ppp gdp_real gdp_nominal {
+  2.  import delimited "data/`v'.csv", clear varnames(1) encoding("utf-8")
+  3.  drop if missing(iso3)
+  4.  isid iso3 year
+  5.  capture confirm numeric variable `v'
+  6.  if _rc destring `v', replace
+  7.  tempfile `v'
+  8.  save ``v''
+  9. }
+(3 vars, 1,080 obs)
+(45 observations deleted)
+file <STATA_TEMP> saved as .dta format
+(3 vars, 1,330 obs)
+(25 observations deleted)
+file <STATA_TEMP> saved as .dta format
+(3 vars, 1,330 obs)
+(25 observations deleted)
+file <STATA_TEMP> saved as .dta format
+(3 vars, 1,330 obs)
+(25 observations deleted)
+file <STATA_TEMP> saved as .dta format
+(3 vars, 1,330 obs)
+(25 observations deleted)
+file <STATA_TEMP> saved as .dta format
+(3 vars, 1,330 obs)
+(25 observations deleted)
+file <STATA_TEMP> saved as .dta format
+
+. import delimited "data/countries.csv", clear varnames(1) encoding("utf-8")
+(6 vars, 296 obs)
+
+. isid iso3
+
+. tempfile countries
+
+. save `countries'
+file <STATA_TEMP> saved as .dta format
+
+. 
+. * 2. Findex national all/all rows only. Preserve actual year=2022.
+. import delimited "data/findex_raw_2025.csv", clear varnames(1) encoding("utf-8")
+(438 vars, 8,577 obs)
+
+. keep countrynewwb codewb year group group2 g20_any account_t_d
+
+. keep if group=="all" & group2=="all"
+(7,805 observations deleted)
+
+. keep if inlist(year,2014,2017,2021,2022,2024)
+(156 observations deleted)
+
+. rename codewb iso3
+
+. rename countrynewwb findex_country
+
+. replace iso3=strtrim(iso3)
+(0 real changes made)
+
+. isid iso3 year
+
+. capture confirm numeric variable g20_any
+
+. if !_rc generate double payment=100*g20_any
+
+. else {
+.  assert inlist(g20_any,"NA",".","") | !missing(real(g20_any))
+.  generate double payment=100*real(g20_any)
+(51 missing values generated)
+. }
+
+. capture confirm numeric variable account_t_d
+
+. if !_rc generate double accounts=100*account_t_d
+
+. else generate double accounts=100*real(account_t_d)
+
+. assert inrange(payment,0,100) if !missing(payment)
+
+. generate int wave=year
+
+. replace wave=2021 if year==2022
+(16 real changes made)
+
+. isid iso3 wave
+
+. merge m:1 iso3 using `countries', keep(master match)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             4
+        from master                         4  (_merge==1)
+        from using                          0  (_merge==2)
+
+    Matched                               612  (_merge==3)
+    -----------------------------------------
+
+. generate byte national=_merge==3 & is_aggregate==0
+
+. drop _merge
+
+. preserve
+
+. keep if !national
+(564 observations deleted)
+
+. export delimited using "results/excluded_aggregates_or_unmatched_codes.csv", replace
+file results/excluded_aggregates_or_unmatched_codes.csv saved
+
+. restore
+
+. 
+. postfile `flowpost' str75 stage double observations economies using `flow', replace
+(file <STATA_TEMP> not found)
+
+. foreach stage in all_rows national payment_available covariates_complete main_sample {
+  2.  if "`stage'"=="national" keep if national
+  3.  if "`stage'"=="payment_available" {
+  4.   foreach v in rule_law internet urban gdp_ppp gdp_real gdp_nominal {
+  5.    merge 1:1 iso3 year using ``v'', keep(master match) nogen
+  6.   }
+  7.   assert inrange(internet,0,100) if !missing(internet)
+  8.   assert inrange(urban,0,100) if !missing(urban)
+  9.   generate double ln_ppp=ln(gdp_ppp) if gdp_ppp>0
+ 10.   generate double ln_real=ln(gdp_real) if gdp_real>0
+ 11.   generate double ln_nominal=ln(gdp_nominal) if gdp_nominal>0
+ 12.   generate byte complete=!missing(payment,rule_law,internet,urban,ln_ppp)
+ 13.   bysort iso3: egen byte complete_waves=total(complete)
+ 14.   generate byte main_sample=complete & complete_waves>=2
+ 15.   generate str244 exclusion_reason=""
+ 16.   foreach v in payment rule_law internet urban ln_ppp {
+ 17.    replace exclusion_reason=exclusion_reason+"missing_`v'; " if missing(`v')
+ 18.   }
+ 19.   replace exclusion_reason=exclusion_reason+"only_one_complete_wave; " if complete & complete_waves<2
+ 20.   preserve
+ 21.   keep iso3 findex_country year wave payment rule_law internet urban ln_ppp ln_real complete complete_waves main_sample exclusion_reason
+ 22.   export delimited using "results/country_year_sample_audit.csv", replace
+ 23.   restore
+ 24.   preserve
+ 25.   generate byte outcome_available=!missing(payment)
+ 26.   generate byte missing_payment=missing(payment)
+ 27.   generate byte missing_rule_law=missing(rule_law)
+ 28.   generate byte missing_internet=missing(internet)
+ 29.   generate byte missing_gdp=missing(ln_ppp)
+ 30.   generate byte missing_urban=missing(urban)
+ 31.   generate byte one=1
+ 32.   collapse (sum) national_rows=one outcome_available complete main_sample missing_payment missing_rule_law missing_internet missing_gdp missing_urban, by(y
+> ear)
+ 33.   export delimited using "results/sample_coverage_by_actual_year.csv", replace
+ 34.   restore
+ 35.   preserve
+ 36.   keep if !main_sample
+ 37.   export delimited using "results/excluded_country_years.csv", replace
+ 38.   restore
+ 39.   keep if !missing(payment)
+ 40.  }
+ 41.  if "`stage'"=="covariates_complete" keep if complete
+ 42.  if "`stage'"=="main_sample" keep if main_sample
+ 43.  tempvar idtag
+ 44.  egen byte `idtag'=tag(iso3)
+ 45.  quietly count if `idtag'
+ 46.  local nc=r(N)
+ 47.  post `flowpost' ("`stage'") (_N) (`nc')
+ 48.  drop `idtag'
+ 49. }
+(52 observations deleted)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                               564  
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                               564  
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                               564  
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                               564  
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                               564  
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                               564  
+    -----------------------------------------
+(8 missing values generated)
+(3 missing values generated)
+(3 missing values generated)
+(564 missing values generated)
+(42 real changes made)
+(0 real changes made)
+(13 real changes made)
+(0 real changes made)
+(8 real changes made)
+(11 real changes made)
+file results/country_year_sample_audit.csv saved
+file results/sample_coverage_by_actual_year.csv saved
+(493 observations deleted)
+file results/excluded_country_years.csv saved
+(42 observations deleted)
+(18 observations deleted)
+(11 observations deleted)
+
+. postclose `flowpost'
+
+. preserve
+
+. use `flow', clear
+
+. export delimited using "results/sample_flow.csv", replace
+file results/sample_flow.csv saved
+
+. list, noobs abbreviate(30)
+
+  +------------------------------------------------+
+  |               stage   observations   economies |
+  |------------------------------------------------|
+  |            all_rows            616         171 |
+  |            national            564         158 |
+  |   payment_available            522         158 |
+  | covariates_complete            504         153 |
+  |         main_sample            493         142 |
+  +------------------------------------------------+
+
+. restore
+
+. isid iso3 year
+
+. isid iso3 wave
+
+. assert inlist(year,2014,2017,2021,2022,2024)
+
+. assert !missing(payment,rule_law,internet,urban,ln_ppp)
+
+. bysort iso3: assert _N>=2
+
+. encode iso3, gen(cid)
+
+. xtset cid year
+
+Panel variable: cid (unbalanced)
+ Time variable: year, 2014 to 2024, but with gaps
+         Delta: 1 unit
+
+. quietly summarize rule_law
+
+. scalar mean_law=r(mean)
+
+. generate double law_c=rule_law-mean_law
+
+. quietly summarize internet
+
+. scalar mean_net10=r(mean)/10
+
+. generate double net_c=internet/10-mean_net10
+
+. bysort cid: generate byte n_waves=_N
+
+. generate byte balanced4=n_waves==4
+
+. label variable payment "Digital payment use (%)"
+
+. label variable net_c "Internet (10 pp; centered)"
+
+. label variable law_c "WGI rule of law (centered)"
+
+. label variable ln_ppp "Log GDPpc, PPP constant 2021 int. $"
+
+. label variable ln_real "Log GDPpc, constant 2015 USD"
+
+. label variable urban "Urban population (%)"
+
+. save "results/main_panel.dta", replace
+file results/main_panel.dta saved
+
+. export delimited using "results/main_panel.csv", replace
+file results/main_panel.csv saved
+
+. preserve
+
+. collapse (count) waves=year (min) first_year=year (max) last_year=year, by(iso3 findex_country income_group)
+
+. export delimited using "results/main_country_list.csv", replace
+file results/main_country_list.csv saved
+
+. restore
+
+. preserve
+
+. contract wave year, freq(observations)
+
+. export delimited using "results/main_observations_by_wave_and_year.csv", replace
+file results/main_observations_by_wave_and_year.csv saved
+
+. restore
+
+. preserve
+
+. contract year income_group, freq(observations)
+
+. export delimited using "results/main_coverage_by_income.csv", replace
+file results/main_coverage_by_income.csv saved
+
+. restore
+
+. xtdescribe
+
+     cid:  1, 2, ..., 142                                    n =        142
+    year:  2014, 2017, ..., 2024                             T =          5
+           Delta(year) = 1 unit
+           Span(year)  = 11 periods
+           (cid*year uniquely identifies each observation)
+
+Distribution of T_i:   min      5%     25%       50%       75%     95%     max
+                         2       2       3         4         4       4       4
+
+     Freq.  Percent    Cum. |  Pattern
+ ---------------------------+-------------
+       70     49.30   49.30 |  1..1...1..1
+       39     27.46   76.76 |  1..1...1...
+       10      7.04   83.80 |  1..1....1.1
+        8      5.63   89.44 |  1..1.......
+        5      3.52   92.96 |  ...1...1..1
+        2      1.41   94.37 |  ........1.1
+        2      1.41   95.77 |  ...1....1.1
+        2      1.41   97.18 |  1..1......1
+        1      0.70   97.89 |  ...1......1
+        3      2.11  100.00 | (other patterns)
+ ---------------------------+-------------
+      142    100.00         |  X..X...XX.X
+
+. xtsum payment rule_law internet ln_ppp urban
+
+Variable         |      Mean   Std. dev.       Min        Max |    Observations
+-----------------+--------------------------------------------+----------------
+payment  overall |  53.77978   28.20857   4.168232        100 |     N =     493
+         between |             27.33163   6.012133   99.69534 |     n =     142
+         within  |             9.865988   21.21686   82.77221 | T-bar = 3.47183
+                 |                                            |
+rule_law overall | -.1234069   .9130351  -1.741363   2.080641 |     N =     493
+         between |             .9509487  -1.674098   2.048606 |     n =     142
+         within  |             .1050704  -.5611902   .2938992 | T-bar = 3.47183
+                 |                                            |
+internet overall |  58.02198   28.33967   1.248676        100 |     N =     493
+         between |             25.73559   7.941933   97.31957 |     n =     142
+         within  |             12.64906    23.6445   93.47368 | T-bar = 3.47183
+                 |                                            |
+ln_ppp   overall |  9.541232   1.086593   7.239042   11.80552 |     N =     493
+         between |             1.115575   7.306864   11.78453 |     n =     142
+         within  |             .0941907   9.250919   9.829399 | T-bar = 3.47183
+                 |                                            |
+urban    overall |  60.55372   20.90849   15.76615        100 |     N =     493
+         between |             21.33038   16.37157        100 |     n =     142
+         within  |             1.655397   52.41851   68.44195 | T-bar = 3.47183
+
+. 
+. * 3. Shared-sample regression sequence. No model-specific complete-case deletion is allowed.
+. local lockedN=_N
+
+. tempvar ctag
+
+. egen byte `ctag'=tag(cid)
+
+. quietly count if `ctag'
+
+. local lockedCountries=r(N)
+
+. drop `ctag'
+
+. postfile `resultpost' str28 model str48 term double coefficient cluster_se p_value ci_lower ci_upper n_obs n_countries r_squared using `mainresults', replace
+(file <STATA_TEMP> not found)
+
+. local xvars "c.net_c c.law_c ln_ppp urban"
+
+. regress payment `xvars' i.year, vce(cluster cid)
+
+Linear regression                               Number of obs     =        493
+                                                F(8, 141)         =     158.89
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.7237
+                                                Root MSE          =      14.95
+
+                                  (Std. err. adjusted for 142 clusters in cid)
+------------------------------------------------------------------------------
+             |               Robust
+     payment | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+       net_c |   .5284446   .9757977     0.54   0.589    -1.400641     2.45753
+       law_c |   15.52348   1.970459     7.88   0.000     11.62802    19.41894
+      ln_ppp |   9.742671   2.842889     3.43   0.001     4.122474    15.36287
+       urban |  -.0569592   .0900788    -0.63   0.528    -.2350389    .1211206
+             |
+        year |
+       2017  |   6.965137   1.166156     5.97   0.000     4.659727    9.270547
+       2021  |   14.84807   2.377093     6.25   0.000     10.14872    19.54742
+       2022  |   7.424297   3.880414     1.91   0.058    -.2470142    15.09561
+       2024  |   16.27369    3.18757     5.11   0.000     9.972079    22.57529
+             |
+       _cons |  -44.45609   25.44699    -1.75   0.083    -94.76305    5.850861
+------------------------------------------------------------------------------
+
+. assert e(N)==`lockedN'
+
+. estimates store pooled
+
+. xtreg payment `xvars' i.year, fe vce(cluster cid)
+
+Fixed-effects (within) regression               Number of obs     =        493
+Group variable: cid                             Number of groups  =        142
+
+R-squared:                                      Obs per group:
+     Within  = 0.6027                                         min =          2
+     Between = 0.5761                                         avg =        3.5
+     Overall = 0.5423                                         max =          4
+
+                                                F(8, 141)         =      38.99
+corr(u_i, Xb) = -0.5869                         Prob > F          =     0.0000
+
+                                  (Std. err. adjusted for 142 clusters in cid)
+------------------------------------------------------------------------------
+             |               Robust
+     payment | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+       net_c |   1.709594   .7019394     2.44   0.016     .3219075     3.09728
+       law_c |   3.200213   3.603051     0.89   0.376    -3.922772     10.3232
+      ln_ppp |   12.13183   7.302525     1.66   0.099    -2.304763    26.56842
+       urban |   .7706734   .4405805     1.75   0.082    -.1003241    1.641671
+             |
+        year |
+       2017  |   5.646367   1.073368     5.26   0.000     3.524392    7.768342
+       2021  |   9.542528   2.129795     4.48   0.000      5.33207    13.75299
+       2022  |   7.627478   2.788078     2.74   0.007     2.115639    13.13932
+       2024  |   10.86173    3.10599     3.50   0.001     4.721399    17.00206
+             |
+       _cons |   -114.738    77.0783    -1.49   0.139    -267.1166    37.64047
+-------------+----------------------------------------------------------------
+     sigma_u |  22.134544
+     sigma_e |  7.4482114
+         rho |  .89828669   (fraction of variance due to u_i)
+------------------------------------------------------------------------------
+
+. assert e(N)==`lockedN'
+
+. estimates store additive
+
+. xtreg payment c.net_c##c.law_c ln_ppp urban i.year, fe vce(cluster cid)
+
+Fixed-effects (within) regression               Number of obs     =        493
+Group variable: cid                             Number of groups  =        142
+
+R-squared:                                      Obs per group:
+     Within  = 0.6038                                         min =          2
+     Between = 0.5803                                         avg =        3.5
+     Overall = 0.5460                                         max =          4
+
+                                                F(9, 141)         =      36.31
+corr(u_i, Xb) = -0.5933                         Prob > F          =     0.0000
+
+                                     (Std. err. adjusted for 142 clusters in cid)
+---------------------------------------------------------------------------------
+                |               Robust
+        payment | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------+----------------------------------------------------------------
+          net_c |   1.978984   .7136337     2.77   0.006     .5681794    3.389789
+          law_c |   3.206758   3.544936     0.90   0.367    -3.801338    10.21485
+                |
+c.net_c#c.law_c |   .4454974   .5392412     0.83   0.410    -.6205454     1.51154
+                |
+         ln_ppp |   11.16297   7.145104     1.56   0.120    -2.962407    25.28836
+          urban |   .7948898   .4343166     1.83   0.069    -.0637242    1.653504
+                |
+           year |
+          2017  |   5.514954    1.10551     4.99   0.000     3.329436    7.700472
+          2021  |   9.123331   2.228871     4.09   0.000     4.717006    13.52966
+          2022  |   7.390542   2.794633     2.64   0.009     1.865744    12.91534
+          2024  |   10.55397   3.150576     3.35   0.001     4.325493    16.78244
+                |
+          _cons |  -107.4732   75.16674    -1.43   0.155    -256.0727    41.12625
+----------------+----------------------------------------------------------------
+        sigma_u |  22.187823
+        sigma_e |  7.4485343
+            rho |  .89871728   (fraction of variance due to u_i)
+---------------------------------------------------------------------------------
+
+. assert e(N)==`lockedN'
+
+. estimates store interaction
+
+. xtreg payment c.net_c##c.law_c c.net_c#c.net_c ln_ppp urban i.year, fe vce(cluster cid)
+
+Fixed-effects (within) regression               Number of obs     =        493
+Group variable: cid                             Number of groups  =        142
+
+R-squared:                                      Obs per group:
+     Within  = 0.6093                                         min =          2
+     Between = 0.6039                                         avg =        3.5
+     Overall = 0.5686                                         max =          4
+
+                                                F(10, 141)        =      33.68
+corr(u_i, Xb) = -0.5450                         Prob > F          =     0.0000
+
+                                     (Std. err. adjusted for 142 clusters in cid)
+---------------------------------------------------------------------------------
+                |               Robust
+        payment | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------+----------------------------------------------------------------
+          net_c |   2.026066   .7256749     2.79   0.006     .5914567    3.460676
+          law_c |    3.38621   3.564731     0.95   0.344    -3.661019    10.43344
+                |
+c.net_c#c.law_c |   .8991339   .6027406     1.49   0.138     -.292443    2.090711
+                |
+c.net_c#c.net_c |  -.1872406   .1136605    -1.65   0.102    -.4119397    .0374585
+                |
+         ln_ppp |   11.45501   6.952559     1.65   0.102    -2.289722    25.19974
+          urban |   .6567181   .4599269     1.43   0.156    -.2525259    1.565962
+                |
+           year |
+          2017  |   5.304285   1.097898     4.83   0.000     3.133816    7.474754
+          2021  |   9.098804   2.218476     4.10   0.000     4.713029    13.48458
+          2022  |   7.142713   2.861546     2.50   0.014     1.485633    12.79979
+          2024  |   10.70627   3.163566     3.38   0.001     4.452114    16.96042
+                |
+          _cons |  -101.0754   74.11861    -1.36   0.175    -247.6028    45.45204
+----------------+----------------------------------------------------------------
+        sigma_u |  20.639226
+        sigma_e |  7.4071362
+            rho |  .88589699   (fraction of variance due to u_i)
+---------------------------------------------------------------------------------
+
+. assert e(N)==`lockedN'
+
+. estimates store quadratic
+
+. foreach m in pooled additive interaction quadratic {
+  2.  estimates restore `m'
+  3.  estimates save "results/`m'.ster", replace
+  4.  local rs=e(r2_w)
+  5.  if "`m'"=="pooled" local rs=e(r2)
+  6.  foreach term in net_c law_c c.net_c#c.law_c c.net_c#c.net_c ln_ppp urban {
+  7.   capture scalar task_beta=_b[`term']
+  8.   if !_rc {
+  9.    scalar task_se=_se[`term']
+ 10.    scalar task_crit=invttail(e(df_r),.025)
+ 11.    post `resultpost' ("`m'") ("`term'") (scalar(task_beta)) (scalar(task_se)) (2*ttail(e(df_r),abs(scalar(task_beta)/scalar(task_se)))) (scalar(task_beta)-
+> scalar(task_crit)*scalar(task_se)) (scalar(task_beta)+scalar(task_crit)*scalar(task_se)) (e(N)) (`lockedCountries') (`rs')
+ 12.   }
+ 13.  }
+ 14. }
+(results pooled are active now)
+file results/pooled.ster saved
+(results additive are active now)
+file results/additive.ster saved
+(results interaction are active now)
+file results/interaction.ster saved
+(results quadratic are active now)
+file results/quadratic.ster saved
+
+. 
+. * 4. Planned robustness models. Sample sizes are reported explicitly for subsets.
+. count if missing(ln_real)
+  0
+
+. assert r(N)==0
+
+. xtreg payment c.net_c##c.law_c ln_real urban i.year, fe vce(cluster cid)
+
+Fixed-effects (within) regression               Number of obs     =        493
+Group variable: cid                             Number of groups  =        142
+
+R-squared:                                      Obs per group:
+     Within  = 0.6038                                         min =          2
+     Between = 0.6036                                         avg =        3.5
+     Overall = 0.5653                                         max =          4
+
+                                                F(9, 141)         =      36.31
+corr(u_i, Xb) = -0.6693                         Prob > F          =     0.0000
+
+                                     (Std. err. adjusted for 142 clusters in cid)
+---------------------------------------------------------------------------------
+                |               Robust
+        payment | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------+----------------------------------------------------------------
+          net_c |   1.978984   .7136337     2.77   0.006     .5681794    3.389789
+          law_c |   3.206758   3.544936     0.90   0.367    -3.801339    10.21485
+                |
+c.net_c#c.law_c |   .4454973   .5392411     0.83   0.410    -.6205455     1.51154
+                |
+        ln_real |   11.16298   7.145105     1.56   0.120    -2.962404    25.28836
+          urban |   .7948898   .4343165     1.83   0.069    -.0637243    1.653504
+                |
+           year |
+          2017  |   5.514954    1.10551     4.99   0.000     3.329436    7.700472
+          2021  |   9.123331   2.228871     4.09   0.000     4.717005    13.52966
+          2022  |   7.390541   2.794633     2.64   0.009     1.865744    12.91534
+          2024  |   10.55396   3.150576     3.35   0.001     4.325493    16.78244
+                |
+          _cons |   -96.9686   68.89029    -1.41   0.161      -233.16    39.22279
+----------------+----------------------------------------------------------------
+        sigma_u |  23.581554
+        sigma_e |  7.4485343
+            rho |  .90928163   (fraction of variance due to u_i)
+---------------------------------------------------------------------------------
+
+. estimates store real_gdp
+
+. xtreg payment c.net_c##c.law_c ln_ppp urban i.year if balanced4, fe vce(cluster cid)
+
+Fixed-effects (within) regression               Number of obs     =        320
+Group variable: cid                             Number of groups  =         80
+
+R-squared:                                      Obs per group:
+     Within  = 0.6372                                         min =          4
+     Between = 0.2492                                         avg =        4.0
+     Overall = 0.2980                                         max =          4
+
+                                                F(9, 79)          =      31.51
+corr(u_i, Xb) = -0.6220                         Prob > F          =     0.0000
+
+                                      (Std. err. adjusted for 80 clusters in cid)
+---------------------------------------------------------------------------------
+                |               Robust
+        payment | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------+----------------------------------------------------------------
+          net_c |   1.021926   .8922843     1.15   0.256    -.7541215    2.797973
+          law_c |   3.630102   4.161494     0.87   0.386    -4.653144    11.91335
+                |
+c.net_c#c.law_c |   .9810519   .6796332     1.44   0.153    -.3717242    2.333828
+                |
+         ln_ppp |   12.48041   8.900688     1.40   0.165    -5.235963    30.19679
+          urban |   .7064397   .5219274     1.35   0.180    -.3324307     1.74531
+                |
+           year |
+          2017  |    8.80792   1.593551     5.53   0.000     5.636035     11.9798
+          2021  |   15.23451   3.244686     4.70   0.000     8.776123    21.69289
+          2022  |   11.15264   3.470021     3.21   0.002     4.245732    18.05954
+          2024  |   16.16761   4.219382     3.83   0.000     7.769142    24.56608
+                |
+          _cons |  -118.5718    87.6926    -1.35   0.180    -293.1196    55.97594
+----------------+----------------------------------------------------------------
+        sigma_u |   22.19563
+        sigma_e |  8.1348791
+            rho |  .88157906   (fraction of variance due to u_i)
+---------------------------------------------------------------------------------
+
+. estimates store balanced
+
+. bysort cid: egen byte n_pre=total(year<2024)
+
+. xtreg payment c.net_c##c.law_c ln_ppp urban i.year if year<2024 & n_pre>=2, fe vce(cluster cid)
+
+Fixed-effects (within) regression               Number of obs     =        395
+Group variable: cid                             Number of groups  =        138
+
+R-squared:                                      Obs per group:
+     Within  = 0.5991                                         min =          2
+     Between = 0.6198                                         avg =        2.9
+     Overall = 0.6115                                         max =          3
+
+                                                F(8, 137)         =      33.42
+corr(u_i, Xb) = -0.6024                         Prob > F          =     0.0000
+
+                                     (Std. err. adjusted for 138 clusters in cid)
+---------------------------------------------------------------------------------
+                |               Robust
+        payment | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------+----------------------------------------------------------------
+          net_c |   2.514011    .712413     3.53   0.001     1.105264    3.922759
+          law_c |   2.351765   4.063308     0.58   0.564    -5.683148    10.38668
+                |
+c.net_c#c.law_c |   .2986782   .6081541     0.49   0.624    -.9039046    1.501261
+                |
+         ln_ppp |   11.54034   7.898867     1.46   0.146    -4.079124    27.15981
+          urban |   .7935206   .5744263     1.38   0.169     -.342368    1.929409
+                |
+           year |
+          2017  |   4.941645   1.172157     4.22   0.000     2.623785    7.259505
+          2021  |   7.981991   2.353779     3.39   0.001     3.327554    12.63643
+          2022  |   5.015373   3.442387     1.46   0.147    -1.791711    11.82246
+                |
+          _cons |  -110.3291   85.36444    -1.29   0.198    -279.1315    58.47316
+----------------+----------------------------------------------------------------
+        sigma_u |  22.432142
+        sigma_e |  6.9355495
+            rho |  .91274878   (fraction of variance due to u_i)
+---------------------------------------------------------------------------------
+
+. estimates store pre2024
+
+. xtreg payment c.net_c##c.law_c ln_ppp urban i.wave, fe vce(cluster cid)
+
+Fixed-effects (within) regression               Number of obs     =        493
+Group variable: cid                             Number of groups  =        142
+
+R-squared:                                      Obs per group:
+     Within  = 0.6032                                         min =          2
+     Between = 0.5841                                         avg =        3.5
+     Overall = 0.5497                                         max =          4
+
+                                                F(8, 141)         =      40.85
+corr(u_i, Xb) = -0.5782                         Prob > F          =     0.0000
+
+                                     (Std. err. adjusted for 142 clusters in cid)
+---------------------------------------------------------------------------------
+                |               Robust
+        payment | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------+----------------------------------------------------------------
+          net_c |   1.977706   .7137397     2.77   0.006     .5666911     3.38872
+          law_c |   3.370162   3.522498     0.96   0.340    -3.593576     10.3339
+                |
+c.net_c#c.law_c |   .4690889   .5386809     0.87   0.385    -.5958464    1.534024
+                |
+         ln_ppp |   11.00383   7.120888     1.55   0.125    -3.073679    25.08134
+          urban |   .7743577   .4316575     1.79   0.075    -.0789995    1.627715
+                |
+           wave |
+          2017  |   5.545201    1.10268     5.03   0.000     3.365279    7.725124
+          2021  |   9.013423   2.230098     4.04   0.000     4.604671    13.42217
+          2024  |   10.73522   3.106602     3.46   0.001     4.593685    16.87676
+                |
+          _cons |   -104.816   74.65589    -1.40   0.163    -252.4056    42.77362
+----------------+----------------------------------------------------------------
+        sigma_u |  21.773462
+        sigma_e |  7.4429783
+            rho |  .89537327   (fraction of variance due to u_i)
+---------------------------------------------------------------------------------
+
+. assert e(N)==`lockedN'
+
+. estimates store wave_fe
+
+. foreach m in real_gdp balanced pre2024 wave_fe {
+  2.  estimates restore `m'
+  3.  estimates save "results/`m'.ster", replace
+  4.  foreach term in net_c law_c c.net_c#c.law_c ln_ppp ln_real urban {
+  5.   capture scalar task_beta=_b[`term']
+  6.   if !_rc {
+  7.    scalar task_se=_se[`term']
+  8.    scalar task_crit=invttail(e(df_r),.025)
+  9.    post `resultpost' ("`m'") ("`term'") (scalar(task_beta)) (scalar(task_se)) (2*ttail(e(df_r),abs(scalar(task_beta)/scalar(task_se)))) (scalar(task_beta)-
+> scalar(task_crit)*scalar(task_se)) (scalar(task_beta)+scalar(task_crit)*scalar(task_se)) (e(N)) (e(N_g)) (e(r2_w))
+ 10.   }
+ 11.  }
+ 12. }
+(results real_gdp are active now)
+file results/real_gdp.ster saved
+(results balanced are active now)
+file results/balanced.ster saved
+(results pre2024 are active now)
+file results/pre2024.ster saved
+(results wave_fe are active now)
+file results/wave_fe.ster saved
+
+. postclose `resultpost'
+
+. preserve
+
+. use `mainresults', clear
+
+. export delimited using "results/regression_coefficients.csv", replace
+file results/regression_coefficients.csv saved
+
+. list model coefficient cluster_se p_value n_obs n_countries if term=="c.net_c#c.law_c", noobs
+
+  +------------------------------------------------------------------+
+  |       model   coeffic~t   cluste~e    p_value   n_obs   n_coun~s |
+  |------------------------------------------------------------------|
+  | interaction    .4454974   .5392411   .4101113     493        142 |
+  |   quadratic    .8991339   .6027406   .1380006     493        142 |
+  |    real_gdp   .44549735   .5392411   .4101113     493        142 |
+  |    balanced   .98105187   .6796332    .152833     320         80 |
+  |     pre2024   .29867823   .6081541   .6241255     395        138 |
+  |------------------------------------------------------------------|
+  |     wave_fe   .46908886   .5386809    .385338     493        142 |
+  +------------------------------------------------------------------+
+
+. restore
+
+. 
+. * 5. Marginal effects at preselected WGI percentiles; derivative is per 10 pp internet.
+. quietly summarize rule_law, detail
+
+. local p25=r(p25)
+
+. local p50=r(p50)
+
+. local p75=r(p75)
+
+. local c25=`p25'-mean_law
+
+. local c50=`p50'-mean_law
+
+. local c75=`p75'-mean_law
+
+. estimates restore interaction
+(results interaction are active now)
+
+. margins, dydx(net_c) at(law_c=(`c25' `c50' `c75')) saving("results/internet_margins.dta", replace)
+
+Average marginal effects                                   Number of obs = 493
+Model VCE: Robust
+
+Expression: Linear prediction, predict()
+dy/dx wrt:  net_c
+1._at: law_c = -.6694386
+2._at: law_c = -.2096891
+3._at: law_c =  .5121572
+
+------------------------------------------------------------------------------
+             |            Delta-method
+             |      dy/dx   std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+net_c        |
+         _at |
+          1  |   1.680751   .7011158     2.40   0.017     .3065896    3.054913
+          2  |   1.885568   .6897052     2.73   0.006     .5337711    3.237366
+          3  |   2.207149   .8359378     2.64   0.008     .5687412    3.845557
+------------------------------------------------------------------------------
+
+. marginsplot, recast(scatter) recastci(rcap) yline(0, lcolor(gs10)) ///
+>  xlabel(`c25' "Low (P25)" `c50' "Median (P50)" `c75' "High (P75)", labsize(small)) ///
+>  xtitle("WGI rule-of-law level", size(small)) ///
+>  ytitle("Digital payment difference per 10 pp internet", size(small)) ///
+>  title("") xscale(range(`=`c25'-.22' `=`c75'+.22')) ///
+>  graphregion(color(white)) xsize(6.4) ysize(4.0)
+
+Variables that uniquely identify margins: law_c
+
+. graph export "figures/internet_marginal_effects.png", width(3000) replace
+file figures/internet_marginal_effects.png saved as PNG format
+
+. preserve
+
+. use "results/internet_margins.dta", clear
+(Created by command margins; also see char list)
+
+. export delimited using "results/internet_margins.csv", replace
+file results/internet_margins.csv saved
+
+. restore
+
+. 
+. * 6. Standard regression tables, produced directly in Stata.
+. putdocx clear
+
+. putdocx begin, pagesize(A4) font("Times New Roman", 10)
+
+. putdocx paragraph, style(Title)
+
+. putdocx text ("Institutional Quality, Internet Access and Digital Payment Use")
+
+. putdocx paragraph
+
+. putdocx text ("Four survey rounds (2014, 2017, 2021/22, 2024). Actual-calendar-year matching. Main sample: `lockedCountries' economies and `lockedN' economy-y
+> ear observations. Stata 18/MP.")
+
+. putdocx paragraph, style(Heading1)
+
+. putdocx text ("Table 1. Sample construction and yearly coverage")
+
+. preserve
+
+. use `flow', clear
+
+. putdocx table flow=data(stage observations economies), varnames
+
+. import delimited "results/sample_coverage_by_actual_year.csv", clear
+(encoding automatically selected: ISO-8859-1)
+(10 vars, 5 obs)
+
+. putdocx table coverage=data(year national_rows outcome_available complete main_sample), varnames
+
+. restore
+
+. putdocx paragraph
+
+. putdocx text ("The main sample requires only payment use, WGI rule of law, internet use, PPP GDP and urbanization, with at least two complete waves per econom
+> y. Aggregates are removed. A 2022 record remains a 2022 observation, belonging to the 2021/22 round. No missing-value imputation. Legacy WJP samples (70-count
+> ry panel; 84-country cross-section) are separate archived analyses, not the new sample.")
+
+. putdocx paragraph, style(Heading1)
+
+. putdocx text ("Table 2. Main-sample descriptive statistics")
+
+. dtable payment rule_law internet ln_ppp urban, continuous(, statistics(mean sd min max))
+
+------------------------------------------------------------------
+                                                Summary           
+------------------------------------------------------------------
+N                                                              493
+Digital payment use (%)              53.780 (28.209) 4.168 100.000
+rule_law                               -0.123 (0.913) -1.741 2.081
+internet                             58.022 (28.340) 1.249 100.000
+Log GDPpc, PPP constant 2021 int. $     9.541 (1.087) 7.239 11.806
+Urban population (%)                60.554 (20.908) 15.766 100.000
+------------------------------------------------------------------
+
+. collect style putdocx, layout(autofitcontents)
+
+. putdocx collect
+(collection DTable posted to putdocx)
+
+. putdocx paragraph
+
+. putdocx text ("Internet and institutional scores are mean-centered in the regressions; internet is divided by 10. WGI governance-estimate units differ from WJ
+> P 0-1 scores. Descriptives use the original scales. Economies are equally weighted within each observed survey year.")
+
+. putdocx pagebreak
+
+. putdocx paragraph, style(Heading1)
+
+. putdocx text ("Table 3. Main regressions on one locked sample")
+
+. emit_regression_table main "pooled additive interaction quadratic"
+(results pooled are active now)
+(results additive are active now)
+(results interaction are active now)
+(results quadratic are active now)
+
+. putdocx paragraph
+
+. putdocx text ("Country-clustered standard errors in parentheses. *** p<0.01, ** p<0.05, * p<0.10. All four columns use `lockedN' observations from `lockedCoun
+> tries' economies. Intercepts and year coefficients are omitted. Main coefficients refer to the sample-mean value of the interacting variable. GDP is logged PP
+> P at constant 2021 international dollars.")
+
+. putdocx paragraph, style(Heading1)
+
+. putdocx text ("Table 4. Internet marginal effects at WGI percentiles")
+
+. preserve
+
+. use "results/internet_margins.dta", clear
+(Created by command margins; also see char list)
+
+. generate str16 institutional_level=""
+(3 missing values generated)
+
+. replace institutional_level="Low (P25)" in 1
+(1 real change made)
+
+. replace institutional_level="Median (P50)" in 2
+(1 real change made)
+
+. replace institutional_level="High (P75)" in 3
+(1 real change made)
+
+. generate double wgi_level=.
+(3 missing values generated)
+
+. replace wgi_level=`p25' in 1
+(1 real change made)
+
+. replace wgi_level=`p50' in 2
+(1 real change made)
+
+. replace wgi_level=`p75' in 3
+(1 real change made)
+
+. format wgi_level _margin _se_margin _ci_lb _ci_ub %9.3f
+
+. format _pvalue %9.4f
+
+. putdocx table margins=data(institutional_level wgi_level _margin _se_margin _pvalue _ci_lb _ci_ub), varnames
+
+. putdocx table margins(1,1)=("Institutional level")
+
+. putdocx table margins(1,2)=("WGI score")
+
+. putdocx table margins(1,3)=("Marginal effect")
+
+. putdocx table margins(1,4)=("Cluster SE")
+
+. putdocx table margins(1,5)=("p-value")
+
+. putdocx table margins(1,6)=("95% CI low")
+
+. putdocx table margins(1,7)=("95% CI high")
+
+. restore
+
+. putdocx paragraph
+
+. putdocx text ("Effects are digital-payment percentage points per 10-percentage-point increase in internet use, calculated from the interaction fixed-effects m
+> odel. Confidence intervals use the country-clustered covariance matrix.")
+
+. putdocx paragraph, halign(center)
+
+. putdocx image "figures/internet_marginal_effects.png", width(6)
+
+. putdocx pagebreak
+
+. putdocx paragraph, style(Heading1)
+
+. putdocx text ("Table 5. Planned robustness regressions")
+
+. emit_regression_table robustness "interaction real_gdp balanced pre2024 wave_fe"
+(results interaction are active now)
+(results real_gdp are active now)
+(results balanced are active now)
+(results pre2024 are active now)
+(results wave_fe are active now)
+
+. putdocx paragraph
+
+. putdocx text ("Country-clustered standard errors in parentheses. *** p<0.01, ** p<0.05, * p<0.10. Each subsample retains economies with at least two observed 
+> rounds. Subsample columns deliberately have different counts, shown in the table. GDP PPP and real-USD series may differ mainly by country constants; this is 
+> a measurement check, not independent replication.")
+
+. putdocx paragraph, style(Heading1)
+
+. putdocx text ("Sources and reproduction")
+
+. putdocx paragraph
+
+. putdocx text ("Global Findex 2025 archived country CSV: https://www.worldbank.org/en/publication/globalfindex/download-data . WGI governance estimate: GOV_WGI
+> _RL.EST, source 3, 2026-09-25 API vintage. WDI: IT.NET.USER.ZS, SP.URB.TOTL.IN.ZS, NY.GDP.PCAP.PP.KD and NY.GDP.PCAP.KD, 2026-11-11 API vintage. The source ma
+> nifest records URLs, retrieval date and SHA256 hashes. The do-file creates all audits, estimates, figures and tables in local Stata 18.")
+
+. putdocx save "Multiwave_Regression_Tables_Stata.docx", replace
+successfully created "<REPO_ROOT>/Multiwave_Regres
+> sion_Tables_Stata.docx"
+
+. display "MAIN SAMPLE: `lockedCountries' economies; `lockedN' observations"
+MAIN SAMPLE: 142 economies; 493 observations
+
+. display "MULTIWAVE ANALYSIS COMPLETE"
+MULTIWAVE ANALYSIS COMPLETE
+
+. log close main
+      name:  main
+       log:  <REPO_ROOT>\results/multiwave_full.lo
+> g
+  log type:  text
+ closed on:   9 Dec 2026, 18:30:47
+----------------------------------------------------------------------------------------------------------------------------------------------------------------

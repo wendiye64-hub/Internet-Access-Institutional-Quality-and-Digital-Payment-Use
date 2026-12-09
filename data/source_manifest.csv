@@ -1,0 +1,10 @@
+﻿source,url,retrieved_date,lastupdated,sha256
+countries,https://api.worldbank.org/v2/country?format=json&per_page=400,2026-12-05,,c9acf3932785191a649cbc04c3056af4cf64a236e5c3b49d49be25ddb0440bce
+rule_law,https://api.worldbank.org/v2/country/all/indicator/GOV_WGI_RL.EST?date=2014:2024&source=3&format=json&per_page=20000,2026-12-05,2026-09-25,806b50f393a90c4126061a1f7eca1c2e85973bd1594595c315f3b7c28a2669dd
+rule_law_metadata,https://api.worldbank.org/v2/indicator/GOV_WGI_RL.EST?source=3&format=json,2026-12-05,,4a1b3b8227e3fe2597d95f46ed9bd7a276057a26ebf857fedb85a13c0ca851a1
+internet,https://api.worldbank.org/v2/country/all/indicator/IT.NET.USER.ZS?date=2014:2024&source=2&format=json&per_page=20000,2026-12-05,2026-11-11,04952e14b430f23e42be00d1a12361517cb1f3029b9be05e565a70e41e7d705a
+urban,https://api.worldbank.org/v2/country/all/indicator/SP.URB.TOTL.IN.ZS?date=2014:2024&source=2&format=json&per_page=20000,2026-12-05,2026-11-11,acdd9a52dc5a20cb23083d39a2aee885f5bd346fb87814a511a0e904e725b40a
+gdp_ppp,https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.PP.KD?date=2014:2024&source=2&format=json&per_page=20000,2026-12-05,2026-11-11,9ee46393cb4b86e6981f9b7549ff364405160b79dfeeb5689dc00b36ace1bd06
+gdp_real,https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.KD?date=2014:2024&source=2&format=json&per_page=20000,2026-12-05,2026-11-11,d0c70a50c220ef85cb9f7fe2a9fce94aee06d4362d229cd3701143bce2a61274
+gdp_nominal,https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.CD?date=2014:2024&source=2&format=json&per_page=20000,2026-12-05,2026-11-11,0105a5e65b3bb7e6754201b7782ee474d65bb8b8ee832fdf561d347063d10b04
+findex_archived,https://www.worldbank.org/en/publication/globalfindex/download-data,archived project input; hash checked 2026-12-05,Global Findex 2025 edition,dce89f60a9aceaf60a7be62b56b6a52e4d47405ee48fe2e2227da60f2a9d51cd

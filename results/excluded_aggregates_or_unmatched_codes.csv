@@ -1,0 +1,53 @@
+findex_country,iso3,year,group,group2,account_t_d,g20_any,payment,accounts,wave,wb_country,region_id,region,income_group,is_aggregate,national
+East Asia & Pacific (excluding high income),EAP,2014,all,all,0.688136458775564,0.425424864611867,42.5424864611867,68.8136458775564,2014,East Asia & Pacific (excluding high income),NA,Aggregates,Aggregates,1,0
+East Asia & Pacific (excluding high income),EAP,2024,all,all,0.833432660109167,0.802381778232897,80.2381778232897,83.34326601091669,2024,East Asia & Pacific (excluding high income),NA,Aggregates,Aggregates,1,0
+East Asia & Pacific (excluding high income),EAP,2021,all,all,0.797010613422666,0.747595733277632,74.75957332776319,79.7010613422666,2021,East Asia & Pacific (excluding high income),NA,Aggregates,Aggregates,1,0
+East Asia & Pacific (excluding high income),EAP,2017,all,all,0.70369593542176,0.573099389311753,57.3099389311753,70.36959354217601,2017,East Asia & Pacific (excluding high income),NA,Aggregates,Aggregates,1,0
+Europe & Central Asia (excluding high income),ECA,2024,all,all,0.778490635157756,0.690700825455135,69.0700825455135,77.8490635157756,2024,Europe & Central Asia (excluding high income),NA,Aggregates,Aggregates,1,0
+Europe & Central Asia (excluding high income),ECA,2021,all,all,0.775996413605155,0.649249901004333,64.92499010043331,77.59964136051551,2021,Europe & Central Asia (excluding high income),NA,Aggregates,Aggregates,1,0
+Europe & Central Asia (excluding high income),ECA,2014,all,all,0.573789111714124,0.439550524932322,43.9550524932322,57.3789111714124,2014,Europe & Central Asia (excluding high income),NA,Aggregates,Aggregates,1,0
+Europe & Central Asia (excluding high income),ECA,2017,all,all,0.655453685801138,0.548836303249542,54.8836303249542,65.5453685801138,2017,Europe & Central Asia (excluding high income),NA,Aggregates,Aggregates,1,0
+High income,HIC,2014,all,all,0.92151829192653,NA,,92.151829192653,2014,High income,NA,Aggregates,Aggregates,1,0
+High income,HIC,2024,all,all,0.949131386570532,NA,,94.9131386570532,2024,High income,NA,Aggregates,Aggregates,1,0
+High income,HIC,2017,all,all,0.92958859630758806,NA,,92.95885963075881,2017,High income,NA,Aggregates,Aggregates,1,0
+High income,HIC,2021,all,all,0.95834383244984,NA,,95.834383244984,2021,High income,NA,Aggregates,Aggregates,1,0
+Latin America & Caribbean (excluding high income),LAC,2014,all,all,0.515667405483772,0.431011780163367,43.1011780163367,51.5667405483772,2014,Latin America & Caribbean (excluding high income),NA,Aggregates,Aggregates,1,0
+Latin America & Caribbean (excluding high income),LAC,2024,all,all,0.697191455453149,0.594080480816855,59.40804808168551,69.7191455453149,2024,Latin America & Caribbean (excluding high income),NA,Aggregates,Aggregates,1,0
+Latin America & Caribbean (excluding high income),LAC,2021,all,all,0.671346842751854,0.597568286478557,59.7568286478557,67.13468427518539,2021,Latin America & Caribbean (excluding high income),NA,Aggregates,Aggregates,1,0
+Latin America & Caribbean (excluding high income),LAC,2017,all,all,0.543777323909549,0.45042274985601,45.042274985601,54.3777323909549,2017,Latin America & Caribbean (excluding high income),NA,Aggregates,Aggregates,1,0
+Low income,LIC,2014,all,all,0.190874361736502,0.12768588721788,12.768588721788,19.0874361736502,2014,Low income,NA,Aggregates,Aggregates,1,0
+Low income,LIC,2021,all,all,0.351821646573129,0.269404257095644,26.9404257095644,35.1821646573129,2021,Low income,NA,Aggregates,Aggregates,1,0
+Low income,LIC,2024,all,all,0.464432333139003,0.371414022312227,37.1414022312227,46.4432333139003,2024,Low income,NA,Aggregates,Aggregates,1,0
+Low income,LIC,2017,all,all,0.319854273492037,0.230020288509475,23.0020288509475,31.9854273492037,2017,Low income,NA,Aggregates,Aggregates,1,0
+Lower middle income,LMC,2017,all,all,0.600091124284828,0.316850218802834,31.6850218802834,60.0091124284828,2017,Lower middle income,NA,Aggregates,Aggregates,1,0
+Lower middle income,LMC,2014,all,all,0.436380018534943,0.238898535934607,23.8898535934607,43.6380018534943,2014,Lower middle income,NA,Aggregates,Aggregates,1,0
+Lower middle income,LMC,2021,all,all,0.621104484250905,0.384251745995035,38.4251745995035,62.1104484250905,2021,Lower middle income,NA,Aggregates,Aggregates,1,0
+Lower middle income,LMC,2024,all,all,0.703871703678925,0.47332680427686,47.332680427686,70.38717036789251,2024,Lower middle income,NA,Aggregates,Aggregates,1,0
+Developing economies,LMY,2024,all,all,0.754463783026968,0.620761642823905,62.0761642823905,75.4463783026968,2024,Low & middle income,NA,Aggregates,Aggregates,1,0
+Developing economies,LMY,2017,all,all,0.63966346849968,0.444781246851511,44.4781246851511,63.96634684996801,2017,Low & middle income,NA,Aggregates,Aggregates,1,0
+Developing economies,LMY,2014,all,all,0.547377866574316,0.344244288409056,34.42442884090561,54.7377866574316,2014,Low & middle income,NA,Aggregates,Aggregates,1,0
+Developing economies,LMY,2021,all,all,0.690001519196668,0.548159254965288,54.81592549652879,69.00015191966679,2021,Low & middle income,NA,Aggregates,Aggregates,1,0
+Middle East & North Africa (excluding high income),MNA,2014,all,all,0.424508790856162,0.341321373724356,34.1321373724356,42.4508790856162,2014,"Middle East, North Africa, Afghanistan & Pakistan (excluding high income)",NA,Aggregates,Aggregates,1,0
+Middle East & North Africa (excluding high income),MNA,2017,all,all,0.530428079952245,0.441260631281548,44.1260631281548,53.04280799522449,2017,"Middle East, North Africa, Afghanistan & Pakistan (excluding high income)",NA,Aggregates,Aggregates,1,0
+Middle East & North Africa (excluding high income),MNA,2021,all,all,0.454130526821589,0.380121778516975,38.0121778516975,45.4130526821589,2021,"Middle East, North Africa, Afghanistan & Pakistan (excluding high income)",NA,Aggregates,Aggregates,1,0
+Middle East & North Africa (excluding high income),MNA,2024,all,all,0.529089186737193,0.438594013078213,43.8594013078213,52.9089186737193,2024,"Middle East, North Africa, Afghanistan & Pakistan (excluding high income)",NA,Aggregates,Aggregates,1,0
+South Asia,SAS,2021,all,all,0.679950355966217,0.336836383928798,33.6836383928798,67.9950355966217,2021,South Asia,NA,Aggregates,Aggregates,1,0
+South Asia,SAS,2014,all,all,0.463215250367167,0.191775290506135,19.1775290506135,46.3215250367167,2014,South Asia,NA,Aggregates,Aggregates,1,0
+South Asia,SAS,2024,all,all,0.775683155337322,0.44194755291745,44.194755291745,77.5683155337322,2024,South Asia,NA,Aggregates,Aggregates,1,0
+South Asia,SAS,2017,all,all,0.69413728335049,0.277890526958749,27.7890526958749,69.413728335049,2017,South Asia,NA,Aggregates,Aggregates,1,0
+Sub-Saharan Africa (excluding high income),SSA,2014,all,all,0.341808758544075,0.275979106026756,27.5979106026756,34.1808758544075,2014,Sub-Saharan Africa (excluding high income),NA,Aggregates,Aggregates,1,0
+Sub-Saharan Africa (excluding high income),SSA,2017,all,all,0.42458314698932,0.341628735475826,34.1628735475826,42.458314698932,2017,Sub-Saharan Africa (excluding high income),NA,Aggregates,Aggregates,1,0
+Sub-Saharan Africa (excluding high income),SSA,2024,all,all,0.581823874986208,0.50572953821968,50.572953821968,58.18238749862081,2024,Sub-Saharan Africa (excluding high income),NA,Aggregates,Aggregates,1,0
+Sub-Saharan Africa (excluding high income),SSA,2021,all,all,0.492735586045007,0.41683123587289,41.683123587289,49.2735586045007,2021,Sub-Saharan Africa (excluding high income),NA,Aggregates,Aggregates,1,0
+"Taiwan, China",TWN,2024,all,all,0.956207098673629,NA,,95.62070986736289,2024,,,,,,0
+"Taiwan, China",TWN,2014,all,all,0.913763198723159,0.794181895845526,79.41818958455261,91.3763198723159,2014,,,,,,0
+"Taiwan, China",TWN,2017,all,all,0.941796307619189,0.771224615342796,77.12246153427959,94.1796307619189,2017,,,,,,0
+"Taiwan, China",TWN,2021,all,all,0.947110381370228,0.877492423364451,87.74924233644509,94.7110381370228,2021,,,,,,0
+Upper middle income,UMC,2021,all,all,0.825561463801394,0.786005896946233,78.6005896946233,82.5561463801394,2021,Upper middle income,NA,Aggregates,Aggregates,1,0
+Upper middle income,UMC,2017,all,all,0.725660084153701,0.612128765542149,61.2128765542149,72.56600841537009,2017,Upper middle income,NA,Aggregates,Aggregates,1,0
+Upper middle income,UMC,2024,all,all,0.840421009201321,0.806922365551572,80.69223655515721,84.0421009201321,2024,Upper middle income,NA,Aggregates,Aggregates,1,0
+Upper middle income,UMC,2014,all,all,0.709032055230465,0.481330835413894,48.1330835413894,70.90320552304649,2014,Upper middle income,NA,Aggregates,Aggregates,1,0
+world,WLD,2024,all,all,0.787424041479406,NA,,78.7424041479406,2024,World,NA,Aggregates,Aggregates,1,0
+world,WLD,2021,all,all,0.738299210455306,NA,,73.8299210455306,2021,World,NA,Aggregates,Aggregates,1,0
+world,WLD,2014,all,all,0.616740154472993,NA,,61.6740154472993,2014,World,NA,Aggregates,Aggregates,1,0
+world,WLD,2017,all,all,0.693221452759169,NA,,69.3221452759169,2017,World,NA,Aggregates,Aggregates,1,0
