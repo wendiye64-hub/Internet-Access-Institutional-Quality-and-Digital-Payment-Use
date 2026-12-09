@@ -1,0 +1,10 @@
+# Local Stata session files
+*.smcl
+*.tmp
+
+# Local Word documents and generated table exports
+*.docx
+
+# Operating-system files
+.DS_Store
+Thumbs.db
